@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Whisper Transcriber</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">Whisper<span class="accent">Transcriber</span></div>
+        <nav class="nav">Simple local transcription</nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h1 class="title">Transcribe audio locally</h1>
+
+        <label class="label">Input audio file</label>
+        <div class="row">
+          <input id="inputPath" type="text" placeholder="No file selected" readonly />
+          <button id="browseInput" class="btn">Browse</button>
+        </div>
+        <input id="inputFile" type="file" accept="audio/*" style="display:none" />
+
+        <label class="label">Output folder</label>
+        <div class="row">
+          <input id="outputFolder" type="text" placeholder="Choose or type output folder path" readonly/>
+          <button id="browseOutput" class="btn">Browse</button>
+        </div>
+        <input id="outputPicker" type="file" webkitdirectory directory style="display:none" />
+
+        <label class="label">Model size</label>
+        <select id="modelSelect" class="select">
+          <option value="tiny">tiny</option>
+          <option value="base">base</option>
+          <option value="small">small</option>
+          <option value="medium" selected>medium</option>
+          <option value="large">large</option>
+          <option value="turbo">turbo</option>
+        </select>
+
+        <div class="actions">
+          <button id="startBtn" class="primary">Transcribe</button>
+        </div>
+
+        <div id="progressBar" class="progress-bar" aria-hidden="true" style="display:none">
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width:0%"></div>
+            <div id="progressText" class="progress-percentage">0%</div>
+          </div>
+        </div>
+
+        <div id="log" class="log"></div>
+      </section>
+    </main>
+
+    </body>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>Made with OpenAI Whisper</div>
+        <div>Powered by <a href="https://www.loosaz.com/en/">LoosaZ</a></div>
+        <div>Runs locally on your machine</div>
+      </div>
+    </footer>
+
+    <script src="../js/renderer.js"></script>
+</html>
