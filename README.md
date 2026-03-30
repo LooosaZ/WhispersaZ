@@ -35,5 +35,6 @@ The table below showcase how the model size act relactively to the parameters, t
 
 # References:
 -  https://github.com/openai/whisper/
+- https://huggingface.co/collections/Systran/faster-whisper
 - https://github.com/microsoft/Olive (DirectML)
 - https://www.loosaz.com/en/ (UI Design + it's me the dev)

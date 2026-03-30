@@ -1,6 +1,6 @@
 {
-  "name": "whisper-electron",
-  "version": "0.0.0",
+  "name": "WhispersaZ",
+  "version": "1.0",
   "private": true,
   "main": "main/js/main.js",
   "scripts": {
