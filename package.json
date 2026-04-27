@@ -2,7 +2,7 @@
   "name": "WhispersaZ",
   "version": "1.0",
   "private": true,
-  "main": "main/js/main.js",
+  "main": "main/app/main.js",
   "scripts": {
     "start": "electron ."
   },

@@ -11,7 +11,7 @@ function createWindow(){
       nodeIntegration: false
     }
   });
-  win.loadFile(path.join(__dirname, '..', 'ui', 'index.html'));
+  win.loadFile(path.join(__dirname, 'index.html'));
 }
 
 ipcMain.handle('transcribe', (ev, {input, output, model}) => {
