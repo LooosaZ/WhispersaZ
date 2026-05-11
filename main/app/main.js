@@ -14,12 +14,15 @@ function createWindow(){
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
-ipcMain.handle('transcribe', (ev, {input, output, model}) => {
+ipcMain.handle('transcribe', (ev, {input, output, model, language}) => {
   return new Promise((resolve, reject) => {
     const scriptPath = path.join(__dirname, '..', 'python', 'transcribe_cli.py');
-    const py = spawn('python', [scriptPath, '--input', input, '--output', output, '--model', model], { cwd: path.join(__dirname, '..', 'python') });
+    const args = ['--input', input, '--output', output, '--model', model];
+    if (language) args.push('--language', language);
+    
+    global.transcribeProcess = spawn('python', [scriptPath, ...args], { cwd: path.join(__dirname, '..', 'python') });
 
-    py.stdout.on('data', (data) => {
+    global.transcribeProcess.stdout.on('data', (data) => {
       try {
         const msg = JSON.parse(data.toString());
         ev.sender.send('transcribe-progress', msg);
@@ -28,13 +31,24 @@ ipcMain.handle('transcribe', (ev, {input, output, model}) => {
       }
     });
 
-    py.stderr.on('data', (d) => ev.sender.send('transcribe-error', d.toString()));
+    global.transcribeProcess.stderr.on('data', (d) => ev.sender.send('transcribe-error', d.toString()));
 
-    py.on('close', (code) => {
+    global.transcribeProcess.on('close', (code) => {
+      global.transcribeProcess = null;
       if (code === 0) resolve({ok:true});
+      else if (code === null || code === 1) reject(new Error('Transcription cancelled or failed'));
       else reject(new Error('process exited ' + code));
     });
   });
+});
+
+ipcMain.handle('cancel-transcribe', () => {
+  if (global.transcribeProcess) {
+    global.transcribeProcess.kill();
+    global.transcribeProcess = null;
+    return true;
+  }
+  return false;
 });
 
 ipcMain.handle('open-folder', async () => {
@@ -48,3 +62,17 @@ ipcMain.handle('open-folder', async () => {
 });
 
 app.whenReady().then(createWindow);
+
+// Quit app when all windows are closed (except on macOS)
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+// Re-create window when app is activated (macOS)
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createWindow();
+  }
+});

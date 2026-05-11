@@ -33,6 +33,19 @@
         </div>
         <input id="outputPicker" type="file" webkitdirectory directory style="display:none" />
 
+        <label class="label">Language</label>
+        <select id="languageSelect" class="select">
+          <option value="pt" selected>Portuguese</option>
+          <option value="en">English</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="it">Italian</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="zh">Chinese</option>
+        </select>
+
         <label class="label">Model size</label>
         <select id="modelSelect" class="select">
           <option value="tiny">tiny</option>
@@ -45,6 +58,7 @@
 
         <div class="actions">
           <button id="startBtn" class="primary">Transcribe</button>
+          <button id="cancelBtn" class="btn" style="display:none; margin-left: 8px; background-color: #d32f2f; color: white;">Cancel</button>
         </div>
 
         <div id="progressBar" class="progress-bar" aria-hidden="true" style="display:none">
@@ -67,5 +81,5 @@
       </div>
     </footer>
 
-    <script src="../app/renderer.js"></script>
+    <script src="renderer.js"></script>
 </html>
