@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 _MODEL_CACHE = {}
 _cache_lock = threading.Lock()
 
-# Loads the whisper model with caching (thread-safe)
+# Loads the whisper model with caching
 def get_model(model_name="medium"):
     with _cache_lock:
         if model_name in _MODEL_CACHE:
@@ -61,7 +61,7 @@ FILLER_WORDS = [
     "portanto", "então", "basicamente", "pronto", "tipo assim"
 ]
 
-# sanitization function to clean up transcribed text, removing non-printable characters and normalizing whitespace
+# sanitization function to clean up transcribed text
 def sanitize_text(text):
     if not text:
         return ""
@@ -96,10 +96,10 @@ def extract_auction_structure(text):
 
     logger.debug(f"Split text into {len(parts)} parts")
     
-    entry_number = 1  # Sequential counter for entries
+    entry_number = 1
     
     for i in range(1, len(parts), 2):
-        num = parts[i]  # Original verba number from audio
+        num = parts[i]  
         content = parts[i + 1] if i + 1 < len(parts) else ""
         content = content.strip()
 
@@ -111,8 +111,8 @@ def extract_auction_structure(text):
         logger.debug(f"Found Verba {num} (assigned as entry {entry_number}) - Value: {value}, Description: {description[:50]}...")
 
         entries.append({
-            "verba": entry_number,  # Use sequential number starting from 1
-            "original_verba": num,  # Keep original for reference
+            "verba": entry_number,  
+            "original_verba": num,  
             "descricao": description,
             "valor": value
         })
@@ -134,9 +134,7 @@ def save_structured_docx(entries, output_path):
     doc = Document()
 
     for entry in entries:
-        # Add heading with sequential number
         verba_title = f"Verba {entry['verba']}"
-        # Add original verba number if it's different from sequential number
         if entry.get('original_verba') != 'N/A' and entry.get('original_verba') != str(entry['verba']):
             verba_title += f" (Original: {entry['original_verba']})"
         

@@ -29,16 +29,13 @@ def validate_inputs(args):
     """Validate input parameters"""
     logger.debug(f"Validating inputs: input={args.input}, output={args.output}, model={args.model}, language={args.language}")
     
-    # Check if input file exists
     if not os.path.isfile(args.input):
         raise ValueError(f"Input file does not exist: {args.input}")
     logger.info(f"Input file verified: {args.input}")
     
-    # Check if input file is readable
     if not os.access(args.input, os.R_OK):
         raise ValueError(f"Input file is not readable: {args.input}")
     
-    # Check if output folder exists or can be created
     if not os.path.isdir(args.output):
         try:
             os.makedirs(args.output, exist_ok=True)
@@ -46,17 +43,14 @@ def validate_inputs(args):
         except Exception as e:
             raise ValueError(f"Cannot create output folder: {str(e)}")
     
-    # Validate model name
     valid_models = ['tiny', 'base', 'small', 'medium', 'large', 'turbo']
     if args.model not in valid_models:
         raise ValueError(f"Invalid model '{args.model}'. Valid options: {', '.join(valid_models)}")
     logger.info(f"Model validated: {args.model}")
     
-    # Validate chunk size
     if args.chunk < 1 or args.chunk > 300:
         raise ValueError(f"Chunk size must be between 1 and 300 seconds, got {args.chunk}")
     
-    # Validate language code (basic check)
     if len(args.language) != 2:
         raise ValueError(f"Language code must be 2 characters (e.g., 'pt', 'en'), got '{args.language}'")
     logger.info(f"Language validated: {args.language}")

@@ -51,6 +51,87 @@ ipcMain.handle('cancel-transcribe', () => {
   return false;
 });
 
+// Image processing IPC handlers
+ipcMain.handle('process-images', (ev, {operation, input, output, watermark, text, position, opacity, fontSize, color, width, height, maintainAspect, cropType, batch}) => {
+  return new Promise((resolve, reject) => {
+    const scriptPath = path.join(__dirname, '..', 'python', 'image_cli.py');
+    const args = ['--operation', operation, '--input', input, '--output', output];
+    
+    if (watermark) args.push('--watermark', watermark);
+    if (text) args.push('--text', text);
+    if (position) args.push('--position', position);
+    if (opacity !== undefined) args.push('--opacity', opacity.toString());
+    if (fontSize) args.push('--font-size', fontSize.toString());
+    if (color) args.push('--color', color);
+    if (width) args.push('--width', width.toString());
+    if (height) args.push('--height', height.toString());
+    if (maintainAspect !== undefined) args.push('--maintain-aspect', maintainAspect.toString());
+    if (cropType) args.push('--crop-type', cropType);
+    if (batch) args.push('--batch', 'True');
+    
+    global.imageProcess = spawn('python', [scriptPath, ...args], { cwd: path.join(__dirname, '..', 'python') });
+
+    global.imageProcess.stdout.on('data', (data) => {
+      try {
+        const msg = JSON.parse(data.toString());
+        ev.sender.send('image-progress', msg);
+      } catch (e) {
+        ev.sender.send('image-log', data.toString());
+      }
+    });
+
+    global.imageProcess.stderr.on('data', (d) => ev.sender.send('image-error', d.toString()));
+
+    global.imageProcess.on('close', (code) => {
+      global.imageProcess = null;
+      if (code === 0) resolve({ok:true});
+      else if (code === null || code === 1) reject(new Error('Image processing cancelled or failed'));
+      else reject(new Error('process exited ' + code));
+    });
+  });
+});
+
+ipcMain.handle('browse-file', async (options) => {
+  try {
+    const dialogOptions = {
+      properties: ['openFile']
+    };
+    if (options && options.accept) {
+      const filters = {
+        'image': {name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp']},
+        'png': {name: 'PNG Images', extensions: ['png']}
+      };
+      if (filters[options.accept]) {
+        dialogOptions.filters = [filters[options.accept]];
+      }
+    }
+    const res = await dialog.showOpenDialog(dialogOptions);
+    if (res.canceled || !res.filePaths || res.filePaths.length === 0) return null;
+    return res.filePaths[0];
+  } catch (e) {
+    return null;
+  }
+});
+
+ipcMain.handle('browse-folder', async () => {
+  try {
+    const res = await dialog.showOpenDialog({ properties: ['openDirectory'] });
+    if (res.canceled || !res.filePaths || res.filePaths.length === 0) return null;
+    return res.filePaths[0];
+  } catch (e) {
+    return null;
+  }
+});
+
+ipcMain.handle('cancel-image-process', () => {
+  if (global.imageProcess) {
+    global.imageProcess.kill();
+    global.imageProcess = null;
+    return true;
+  }
+  return false;
+});
+
 ipcMain.handle('open-folder', async () => {
   try {
     const res = await dialog.showOpenDialog({ properties: ['openDirectory'] });

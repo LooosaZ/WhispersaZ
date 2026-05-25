@@ -11,12 +11,15 @@
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand">Whisper<span class="accent">Transcriber</span></div>
-        <nav class="nav">Simple local transcription</nav>
+        <nav class="nav">
+          <button class="tab-btn active" data-tab="transcribe">Transcribe</button>
+          <button class="tab-btn" data-tab="images">Image Tools</button>
+        </nav>
       </div>
     </header>
 
     <main class="container">
-      <section class="card">
+      <section id="transcribe" class="card tab-content active">
         <h1 class="title">Transcribe audio locally</h1>
 
         <label class="label">Input audio file</label>
@@ -33,7 +36,7 @@
         </div>
         <input id="outputPicker" type="file" webkitdirectory directory style="display:none" />
 
-        <label class="label">Language</label>
+        <!-- <label class="label">Language</label>
         <select id="languageSelect" class="select">
           <option value="pt" selected>Portuguese</option>
           <option value="en">English</option>
@@ -44,7 +47,7 @@
           <option value="ja">Japanese</option>
           <option value="ko">Korean</option>
           <option value="zh">Chinese</option>
-        </select>
+        </select> -->
 
         <label class="label">Model size</label>
         <select id="modelSelect" class="select">
@@ -70,12 +73,216 @@
 
         <div id="log" class="log"></div>
       </section>
+            <section id="images" class="card tab-content">
+        <h1 class="title">Image Manipulation Tools</h1>
+
+        <!-- Image Watermark -->
+        <div class="subsection">
+          <h2 class="subtitle">Image Watermark</h2>
+          <label class="label">Input image(s)</label>
+          <div class="row">
+            <input id="imgWatermarkInput" type="text" placeholder="No image selected" readonly />
+            <button id="imgWatermarkBrowse" class="btn">Browse</button>
+          </div>
+          <input id="imgWatermarkFile" type="file" accept="image/*" style="display:none" />
+
+          <label class="label">Watermark PNG</label>
+          <div class="row">
+            <input id="imgWatermarkPng" type="text" placeholder="No watermark selected" readonly />
+            <button id="imgWatermarkPngBrowse" class="btn">Browse</button>
+          </div>
+          <input id="imgWatermarkPngFile" type="file" accept=".png" style="display:none" />
+
+          <div class="row">
+            <div class="column">
+              <label class="label">Position</label>
+              <select id="imgWatermarkPos" class="select">
+                <option value="top-left">Top Left</option>
+                <option value="top-right">Top Right</option>
+                <option value="center">Center</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="bottom-right" selected>Bottom Right</option>
+              </select>
+            </div>
+            <div class="column">
+              <label class="label">Opacity (%)</label>
+              <div class="slider-container">
+                <input id="imgWatermarkOpacity" type="range" min="0" max="100" value="100" class="slider" />
+                <span id="imgWatermarkOpacityVal">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <label class="checkbox-label">
+            <input id="imgWatermarkBatch" type="checkbox" />
+            Process multiple images
+          </label>
+
+          <div class="actions">
+            <button id="imgWatermarkApply" class="primary">Apply Watermark</button>
+            <button id="imgWatermarkCancel" class="btn" style="display:none; margin-left: 8px; background-color: #d32f2f; color: white;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Text Watermark -->
+        <div class="subsection">
+          <h2 class="subtitle">Text Watermark</h2>
+          <label class="label">Input image(s)</label>
+          <div class="row">
+            <input id="textWatermarkInput" type="text" placeholder="No image selected" readonly />
+            <button id="textWatermarkBrowse" class="btn">Browse</button>
+          </div>
+          <input id="textWatermarkFile" type="file" accept="image/*" style="display:none" />
+
+          <label class="label">Watermark Text</label>
+          <input id="textWatermarkText" type="text" placeholder="Enter watermark text" class="input-text" />
+
+          <div class="row">
+            <div class="column">
+              <label class="label">Font Size</label>
+              <div class="slider-container">
+                <input id="textWatermarkSize" type="range" min="10" max="200" value="50" class="slider" />
+                <span id="textWatermarkSizeVal">50px</span>
+              </div>
+            </div>
+            <div class="column">
+              <label class="label">Opacity (%)</label>
+              <div class="slider-container">
+                <input id="textWatermarkOpacity" type="range" min="0" max="100" value="80" class="slider" />
+                <span id="textWatermarkOpacityVal">80%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="column">
+              <label class="label">Position</label>
+              <select id="textWatermarkPos" class="select">
+                <option value="top-left">Top Left</option>
+                <option value="top-right">Top Right</option>
+                <option value="center">Center</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="bottom-right" selected>Bottom Right</option>
+              </select>
+            </div>
+            <div class="column">
+              <label class="label">Color</label>
+              <input id="textWatermarkColor" type="color" value="#ffffff" class="color-picker" />
+            </div>
+          </div>
+
+          <label class="checkbox-label">
+            <input id="textWatermarkBatch" type="checkbox" />
+            Process multiple images
+          </label>
+
+          <div class="actions">
+            <button id="textWatermarkApply" class="primary">Apply Text</button>
+            <button id="textWatermarkCancel" class="btn" style="display:none; margin-left: 8px; background-color: #d32f2f; color: white;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Bulk Resize -->
+        <div class="subsection">
+          <h2 class="subtitle">Bulk Resize</h2>
+          <label class="label">Input</label>
+          <div class="row">
+            <input id="resizeInput" type="text" placeholder="No file selected" readonly />
+            <button id="resizeBrowse" class="btn">Browse</button>
+          </div>
+          <input id="resizeFile" type="file" accept="image/*" style="display:none" />
+
+          <label class="label">Output folder</label>
+          <div class="row">
+            <input id="resizeOutput" type="text" placeholder="No folder selected" readonly />
+            <button id="resizeOutputBrowse" class="btn">Browse</button>
+          </div>
+
+          <div class="row">
+            <div class="column">
+              <label class="label">Width (px)</label>
+              <input id="resizeWidth" type="number" value="1920" min="1" class="input-text" />
+            </div>
+            <div class="column">
+              <label class="label">Height (px)</label>
+              <input id="resizeHeight" type="number" value="1080" min="1" class="input-text" />
+            </div>
+          </div>
+
+          <label class="checkbox-label">
+            <input id="resizeMaintainAspect" type="checkbox" checked />
+            Maintain aspect ratio
+          </label>
+
+          <label class="checkbox-label">
+            <input id="resizeBatch" type="checkbox" />
+            Process multiple images
+          </label>
+
+          <div class="actions">
+            <button id="resizeApply" class="primary">Resize Images</button>
+            <button id="resizeCancel" class="btn" style="display:none; margin-left: 8px; background-color: #d32f2f; color: white;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Bulk Crop -->
+        <!-- <div class="subsection">
+          <h2 class="subtitle">Bulk Crop</h2>
+          <label class="label">Input folder</label>
+          <div class="row">
+            <input id="cropInput" type="text" placeholder="No folder selected" readonly />
+            <button id="cropBrowse" class="btn">Browse</button>
+          </div>
+
+          <label class="label">Output folder</label>
+          <div class="row">
+            <input id="cropOutput" type="text" placeholder="No folder selected" readonly />
+            <button id="cropOutputBrowse" class="btn">Browse</button>
+          </div>
+
+          <div class="row">
+            <div class="column">
+              <label class="label">Crop Type</label>
+              <select id="cropType" class="select">
+                <option value="center" selected>Center Crop</option>
+                <option value="remove-edges">Remove Edges</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="column">
+              <label class="label">Width (px)</label>
+              <input id="cropWidth" type="number" value="1280" min="1" class="input-text" />
+            </div>
+            <div class="column">
+              <label class="label">Height (px)</label>
+              <input id="cropHeight" type="number" value="720" min="1" class="input-text" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="cropApply" class="primary">Crop Images</button>
+            <button id="cropCancel" class="btn" style="display:none; margin-left: 8px; background-color: #d32f2f; color: white;">Cancel</button>
+          </div>
+        </div> -->
+
+        <!-- Progress & Log -->
+        <div id="imgProgressBar" class="progress-bar" aria-hidden="true" style="display:none">
+          <div class="progress-track">
+            <div id="imgProgressFill" class="progress-fill" style="width:0%"></div>
+            <div id="imgProgressText" class="progress-percentage">0%</div>
+          </div>
+        </div>
+
+        <div id="imgLog" class="log"></div>
+      </section>
     </main>
 
     </body>
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div>Made with OpenAI Whisper</div>
+        <div>Made with OpenAI Whisper & Image Tools</div>
         <div>Powered by <a href="https://www.loosaz.com/en/">LoosaZ</a></div>
         <div>Runs locally on your machine</div>
       </div>
