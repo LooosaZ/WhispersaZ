@@ -52,6 +52,12 @@ def process_watermark_image(input_path, watermark_file, output_folder, position,
                 "current": progress['current'],
                 "total": progress['total']
             }), flush=True)
+        # Send final progress update to show 100%
+        print(json.dumps({
+            "type": "progress",
+            "current": total,
+            "total": total
+        }), flush=True)
         print(json.dumps({
             "type": "done",
             "count": total
@@ -91,6 +97,12 @@ def process_watermark_text(input_path, output_folder, text, position, font_size,
                 "current": progress['current'],
                 "total": progress['total']
             }), flush=True)
+        # Send final progress update to show 100%
+        print(json.dumps({
+            "type": "progress",
+            "current": total,
+            "total": total
+        }), flush=True)
         print(json.dumps({
             "type": "done",
             "count": total
@@ -133,6 +145,13 @@ def process_resize(input_path, output_folder, width, height, maintain_aspect=Tru
                 "total": progress['total'],
                 "skipped": progress['skipped']
             }), flush=True)
+        # Send final progress update to show 100%
+        print(json.dumps({
+            "type": "progress",
+            "current": total,
+            "total": total,
+            "skipped": skipped
+        }), flush=True)
         print(json.dumps({
             "type": "done",
             "count": total,
@@ -176,6 +195,13 @@ def process_crop(input_folder, output_folder, crop_width, crop_height, crop_type
             "skipped": progress['skipped']
         }), flush=True)
     
+    # Send final progress update to show 100%
+    print(json.dumps({
+        "type": "progress",
+        "current": total_count,
+        "total": total_count,
+        "skipped": skipped_count
+    }), flush=True)
     print(json.dumps({
         "type": "done",
         "count": total_count,

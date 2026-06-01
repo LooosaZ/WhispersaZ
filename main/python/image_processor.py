@@ -5,7 +5,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 SUPPORTED_FORMATS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
-MAX_BATCH_SIZE = 100
 
 def get_image_files(folder_path):
     # """Get all supported image files from a folder"""
@@ -15,10 +14,8 @@ def get_image_files(folder_path):
             for file in files:
                 if os.path.splitext(file)[1].lower() in SUPPORTED_FORMATS:
                     images.append(os.path.join(root, file))
-            if len(images) >= MAX_BATCH_SIZE:
-                break
         logger.info(f"Found {len(images)} images in {folder_path}")
-        return images[:MAX_BATCH_SIZE]
+        return images
     except Exception as e:
         logger.error(f"Error scanning folder: {str(e)}")
         raise
@@ -54,13 +51,23 @@ def apply_image_watermark(input_path, watermark_path, output_path, position='bot
         
         base_image.paste(watermark, pos, watermark)
         
-        # Convert to RGB and save as JPG
-        if base_image.mode == 'RGBA':
-            output_image = Image.new('RGB', base_image.size, (255, 255, 255))
-            output_image.paste(base_image, mask=base_image.split()[3])
+        # Save in original format
+        file_extension = os.path.splitext(input_path)[1].lower()
+        if file_extension in {'.jpg', '.jpeg'}:
+            if base_image.mode == 'RGBA':
+                output_image = Image.new('RGB', base_image.size, (255, 255, 255))
+                output_image.paste(base_image, mask=base_image.split()[3])
+            else:
+                output_image = base_image.convert('RGB')
+            output_image.save(output_path, 'JPEG', quality=95)
+        elif file_extension == '.png':
+            base_image.save(output_path, 'PNG')
+        elif file_extension == '.webp':
+            base_image.save(output_path, 'WEBP')
+        elif file_extension == '.gif':
+            base_image.save(output_path, 'GIF')
         else:
-            output_image = base_image.convert('RGB')
-        output_image.save(output_path, 'JPEG', quality=95)
+            base_image.save(output_path, 'PNG')
         
         logger.info(f"Applied image watermark: {input_path} -> {output_path}")
         return True
@@ -76,7 +83,8 @@ def batch_watermark_images(input_folder, watermark_path, output_folder, position
     processed = 0
     for idx, image_path in enumerate(images):
         try:
-            filename = os.path.splitext(os.path.basename(image_path))[0] + '.jpg'
+            file_extension = os.path.splitext(image_path)[1].lower()
+            filename = os.path.splitext(os.path.basename(image_path))[0] + file_extension
             output_path = os.path.join(output_folder, filename)
             apply_image_watermark(image_path, watermark_path, output_path, position, opacity)
             processed += 1
@@ -122,12 +130,23 @@ def apply_text_watermark(input_path, output_path, text, position='bottom-right',
         
         image = Image.alpha_composite(image, txt_layer)
         
-        if image.mode == 'RGBA':
-            output_image = Image.new('RGB', image.size, (255, 255, 255))
-            output_image.paste(image, mask=image.split()[3])
+        # Save in original format
+        file_extension = os.path.splitext(input_path)[1].lower()
+        if file_extension in {'.jpg', '.jpeg'}:
+            if image.mode == 'RGBA':
+                output_image = Image.new('RGB', image.size, (255, 255, 255))
+                output_image.paste(image, mask=image.split()[3])
+            else:
+                output_image = image.convert('RGB')
+            output_image.save(output_path, 'JPEG', quality=95)
+        elif file_extension == '.png':
+            image.save(output_path, 'PNG')
+        elif file_extension == '.webp':
+            image.save(output_path, 'WEBP')
+        elif file_extension == '.gif':
+            image.save(output_path, 'GIF')
         else:
-            output_image = image.convert('RGB')
-        output_image.save(output_path, 'JPEG', quality=95)
+            image.save(output_path, 'PNG')
         
         logger.info(f"Applied text watermark: {input_path} -> {output_path}")
         return True
@@ -143,7 +162,8 @@ def batch_text_watermark_images(input_folder, output_folder, text, position='bot
     processed = 0
     for idx, image_path in enumerate(images):
         try:
-            filename = os.path.splitext(os.path.basename(image_path))[0] + '.jpg'
+            file_extension = os.path.splitext(image_path)[1].lower()
+            filename = os.path.splitext(os.path.basename(image_path))[0] + file_extension
             output_path = os.path.join(output_folder, filename)
             apply_text_watermark(image_path, output_path, text, position, font_size, opacity, color)
             processed += 1
@@ -175,15 +195,24 @@ def resize_image(input_path, output_path, width, height, maintain_aspect=True):
         
         image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
         
-        # Convert RGBA to RGB for JPEG compatibility
-        if image.mode == 'RGBA':
-            background = Image.new('RGB', image.size, (255, 255, 255))
-            background.paste(image, mask=image.split()[3])
-            image = background
-        elif image.mode != 'RGB':
-            image = image.convert('RGB')
-        
-        image.save(output_path, 'JPEG', quality=95)
+        # Save in original format
+        file_extension = os.path.splitext(input_path)[1].lower()
+        if file_extension in {'.jpg', '.jpeg'}:
+            if image.mode == 'RGBA':
+                background = Image.new('RGB', image.size, (255, 255, 255))
+                background.paste(image, mask=image.split()[3])
+                image = background
+            elif image.mode != 'RGB':
+                image = image.convert('RGB')
+            image.save(output_path, 'JPEG', quality=95)
+        elif file_extension == '.png':
+            image.save(output_path, 'PNG')
+        elif file_extension == '.webp':
+            image.save(output_path, 'WEBP')
+        elif file_extension == '.gif':
+            image.save(output_path, 'GIF')
+        else:
+            image.save(output_path, 'PNG')
         logger.info(f"Resized: {os.path.basename(input_path)} -> {os.path.basename(output_path)}")
         return True
     except Exception as e:
@@ -225,16 +254,26 @@ def bulk_resize_images(input_folder, output_folder, width, height, maintain_aspe
             
             image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
             
-            if image.mode == 'RGBA':
-                background = Image.new('RGB', image.size, (255, 255, 255))
-                background.paste(image, mask=image.split()[3])
-                image = background
-            elif image.mode != 'RGB':
-                image = image.convert('RGB')
-            
-            filename = os.path.splitext(os.path.basename(image_path))[0] + '.jpg'
+            file_extension = os.path.splitext(image_path)[1].lower()
+            filename = os.path.splitext(os.path.basename(image_path))[0] + file_extension
             output_path = os.path.join(output_folder, filename)
-            image.save(output_path, 'JPEG', quality=95)
+            
+            if file_extension in {'.jpg', '.jpeg'}:
+                if image.mode == 'RGBA':
+                    background = Image.new('RGB', image.size, (255, 255, 255))
+                    background.paste(image, mask=image.split()[3])
+                    image = background
+                elif image.mode != 'RGB':
+                    image = image.convert('RGB')
+                image.save(output_path, 'JPEG', quality=95)
+            elif file_extension == '.png':
+                image.save(output_path, 'PNG')
+            elif file_extension == '.webp':
+                image.save(output_path, 'WEBP')
+            elif file_extension == '.gif':
+                image.save(output_path, 'GIF')
+            else:
+                image.save(output_path, 'PNG')
             
             processed += 1
             logger.info(f"Resized: {os.path.basename(image_path)} -> {filename}")
@@ -276,16 +315,26 @@ def bulk_crop_images(input_folder, output_folder, crop_width, crop_height, crop_
             
             image = image.crop((left, top, right, bottom))
             
-            if image.mode == 'RGBA':
-                background = Image.new('RGB', image.size, (255, 255, 255))
-                background.paste(image, mask=image.split()[3])
-                image = background
-            elif image.mode != 'RGB':
-                image = image.convert('RGB')
-            
-            filename = os.path.splitext(os.path.basename(image_path))[0] + '.jpg'
+            file_extension = os.path.splitext(image_path)[1].lower()
+            filename = os.path.splitext(os.path.basename(image_path))[0] + file_extension
             output_path = os.path.join(output_folder, filename)
-            image.save(output_path, 'JPEG', quality=95)
+            
+            if file_extension in {'.jpg', '.jpeg'}:
+                if image.mode == 'RGBA':
+                    background = Image.new('RGB', image.size, (255, 255, 255))
+                    background.paste(image, mask=image.split()[3])
+                    image = background
+                elif image.mode != 'RGB':
+                    image = image.convert('RGB')
+                image.save(output_path, 'JPEG', quality=95)
+            elif file_extension == '.png':
+                image.save(output_path, 'PNG')
+            elif file_extension == '.webp':
+                image.save(output_path, 'WEBP')
+            elif file_extension == '.gif':
+                image.save(output_path, 'GIF')
+            else:
+                image.save(output_path, 'PNG')
             
             processed += 1
             logger.info(f"Cropped: {os.path.basename(image_path)} -> {filename}")
