@@ -1,13 +1,45 @@
 {
   "name": "WhispersaZ",
-  "version": "1.0",
+  "version": "1.0.0",
   "private": true,
   "main": "main/app/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "prepare": "node -e \"require('child_process').execSync('python build-python.py', {stdio: 'inherit'})\"",
+    "build": "npm run prepare && electron-builder",
+    "build:portable": "npm run prepare && electron-builder --win --dir --publish=never",
+    "build:win": "npm run prepare && electron-builder --win portable --publish=never",
+    "build:dir": "electron-builder --dir"
   },
   "devDependencies": {
-    "electron": "^26.0.0"
+    "electron": "^26.0.0",
+    "electron-builder": "^24.6.4",
+    "pyinstaller": "^0.0.1"
+  },
+  "build": {
+    "appId": "com.whispersaz.app",
+    "productName": "WhispersaZ",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main/app/**/*",
+      "main/python/**/*",
+      "node_modules/**/*",
+      "package.json",
+      "!main/python/build",
+      "!main/python/__pycache__",
+      "!main/python/*.spec"
+    ],
+    "asarUnpack": [
+      "main/python/**/*"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WhispersaZ"
+    }
   }
 }
-

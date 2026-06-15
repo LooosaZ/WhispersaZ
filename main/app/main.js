@@ -1,6 +1,33 @@
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
+const fs = require('fs');
+
+// Helper function to get Python script path - works in dev and production
+function getPythonScriptPath(scriptName) {
+  // In production, the asar is unpacked and Python files are extracted
+  // In development, they're in main/python relative to app root
+  // Janky workaround this needs to be fixed eventually
+  const possiblePaths = [
+    // Production (asar unpacked)
+    path.join(process.resourcesPath, 'app.asar.unpacked', 'main', 'python', `${scriptName}.py`),
+    // Production (alternative path)
+    path.join(app.getAppPath(), 'main', 'python', `${scriptName}.py`),
+    // Development
+    path.join(__dirname, '..', 'python', `${scriptName}.py`),
+  ];
+  
+  for (const p of possiblePaths) {
+    if (fs.existsSync(p)) {
+      console.log(`Found Python script at: ${p}`);
+      return p;
+    }
+  }
+  
+  console.warn(`Python script ${scriptName}.py not found in:`);
+  possiblePaths.forEach(p => console.warn(`  - ${p}`));
+  return possiblePaths[1]; // Return the most likely production path
+}
 
 function createWindow(){
   const win = new BrowserWindow({
@@ -16,11 +43,13 @@ function createWindow(){
 
 ipcMain.handle('transcribe', (ev, {input, output, model, language}) => {
   return new Promise((resolve, reject) => {
-    const scriptPath = path.join(__dirname, '..', 'python', 'transcribe_cli.py');
-    const args = ['--input', input, '--output', output, '--model', model];
+    const scriptPath = getPythonScriptPath('transcribe_cli');
+    const args = [scriptPath, '--input', input, '--output', output, '--model', model];
     if (language) args.push('--language', language);
     
-    global.transcribeProcess = spawn('python', [scriptPath, ...args], { cwd: path.join(__dirname, '..', 'python') });
+    global.transcribeProcess = spawn('python', args, { 
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
 
     global.transcribeProcess.stdout.on('data', (data) => {
       try {
@@ -54,8 +83,8 @@ ipcMain.handle('cancel-transcribe', () => {
 // Image processing IPC handlers
 ipcMain.handle('process-images', (ev, {operation, input, output, watermark, text, position, opacity, fontSize, color, width, height, maintainAspect, cropType, batch}) => {
   return new Promise((resolve, reject) => {
-    const scriptPath = path.join(__dirname, '..', 'python', 'image_cli.py');
-    const args = ['--operation', operation, '--input', input, '--output', output];
+    const scriptPath = getPythonScriptPath('image_cli');
+    const args = [scriptPath, '--operation', operation, '--input', input, '--output', output];
     
     if (watermark) args.push('--watermark', watermark);
     if (text) args.push('--text', text);
@@ -69,7 +98,9 @@ ipcMain.handle('process-images', (ev, {operation, input, output, watermark, text
     if (cropType) args.push('--crop-type', cropType);
     if (batch) args.push('--batch', 'True');
     
-    global.imageProcess = spawn('python', [scriptPath, ...args], { cwd: path.join(__dirname, '..', 'python') });
+    global.imageProcess = spawn('python', args, {
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
 
     global.imageProcess.stdout.on('data', (data) => {
       try {
